@@ -1,0 +1,59 @@
+.documents-viewer-create-delete-main-wrapper {
+  padding: 20px 10px;
+
+  .txt-delete-folder {
+    margin: 20px 0 0 0;
+  }
+
+  .txt-create-new-folder,
+  .txt-delete-folder {
+    color: rgba($color: #000000, $alpha: 0.75);
+    font-size: 14px;
+    font-weight: 800;
+  }
+}
+
+:host ::ng-deep {
+  .txt-folder-name-wrapper {
+    margin: 20px 0 0 0;
+
+    .p-inputtext {
+      width: 100%;
+    }
+  }
+  .btn-create-folder-wrapper {
+    margin: 10px 0 0 0;
+
+    .p-button,
+    .p-button:not(:disabled):hover {
+      // background: linear-gradient(
+      //   #2871B6,
+      //   #7FC0FE
+      // );
+      // border: none;
+      width: 100%;
+    }
+  }
+
+  .dd-folder-wrapper {
+    margin: 20px 0 0 0;
+
+    .p-select {
+      width: 100%;
+    }
+  }
+
+  .btn-delete-wrapper {
+    margin: 10px 0 0 0;
+
+    .p-button,
+    .p-button:not(:disabled):hover {
+      // background: linear-gradient(
+      //   #EE2222,
+      //   #FF5E5E
+      // );
+      // border: none;
+      width: 100%;
+    }
+  }
+}

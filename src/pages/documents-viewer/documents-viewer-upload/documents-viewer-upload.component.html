@@ -1,0 +1,37 @@
+<div class="documents-viewer-upload-main-wrapper">
+  <div class="upload-sample-files-wrapper" (click)="fileInput.click()">
+    <i class="pi pi-cloud-upload" style="font-size: 3rem;"></i>
+    <span>Choose Files for Upload</span>
+    <input #fileInput type="file" style="display: none;" [accept]='allowedFormats'
+      (change)="onSampleFilesUpload($event)" />
+  </div>
+  
+  @if (selectedFiles.length) {
+    <div class="uploaded-files-main-wrapper">
+      <span class="txt-uploaded-files">
+        Choosen Files for Upload
+      </span>
+      <div class="uploaded-files-wrapper">
+        @for (file of selectedFiles; track fileIndex; let fileIndex = $index) {
+          <div class="uploaded-file-wrapper">
+            <span>{{ file.name }}</span>
+            <i class="pi pi-trash trash-icon" (click)="deleteUploadedSampleFile(fileIndex)"></i>
+          </div>
+        }
+      </div>
+    </div>
+  
+    <div
+      class="btn-test-wrapper"
+    >
+      <p-button
+        [label]="isUploading ? 'Uploading...' : 'Upload'"
+        [loading]="isUploading"
+        [disabled]="isUploading"
+        (onClick)="uploadSelectedFiles()"
+      ></p-button>
+    </div>
+  }
+</div>
+
+<p-toast />

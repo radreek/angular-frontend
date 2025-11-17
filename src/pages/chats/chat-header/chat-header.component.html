@@ -1,0 +1,119 @@
+<div
+  class="flex-1 flex items-center justify-content-between h-12 px-2 w-[60wh]"
+>
+  <div class="flex items-center justify-between gap-3 w-full">
+    <div class="flex items-center">
+      <p-button
+        *ngIf="!isMenuVisible()"
+        icon="pi pi-pen-to-square"
+        text
+        rounded
+        (onClick)="openNewChat()"
+        pTooltip="New Chat"
+        tooltipPosition="bottom"
+      />
+      <p-button
+        [icon]="
+          this.isMenuVisible()
+            ? 'pi pi-angle-double-left'
+            : 'pi pi-angle-double-right'
+        "
+        text
+        rounded
+        (onClick)="toggleChatHistory()"
+        [pTooltip]="
+          this.isMenuVisible() ? 'Collapse Chat Menu' : 'Expand Chat Menu'
+        "
+        tooltipPosition="bottom"
+      />
+      <div
+        *ngIf="chatId() != null"
+        class="font-medium text-gray-800 dark:text-gray-300"
+        [innerHtml]="!title() ? 'New Chat' : title()"
+      ></div>
+    </div>
+
+    @if (chatId() != null) {
+      <div class="btn-view-influence-map-wrapper">
+        <!-- <p-button
+          label="View Influence Mapping"
+          [disabled]="!influenceMappings.length"
+          (onClick)="onViewInfluenceMapClick()"
+        /> -->
+      </div>
+    }
+
+  </div>
+  <div *ngIf="chatId() != null">
+    <p-menu #menu [model]="items" [popup]="true" class="flex justify-center">
+      <ng-template #item let-item>
+        <a pRipple class="flex items-center p-menu-item-link">
+          <span
+            [class]="item.icon"
+            [ngClass]="
+              item.id == '1' || item.id == '3'
+                ? 'text-red-500'
+                : item.id == '2'
+                  ? 'text-blue-600'
+                  : ''
+            "
+          ></span>
+          <span>{{ item.label }}</span>
+        </a>
+      </ng-template>
+    </p-menu>
+    <!-- <p-button
+      (click)="menu.toggle($event)"
+      severity="secondary"
+      icon="pi pi-ellipsis-v"
+      text
+      rounded
+    /> -->
+  </div>
+</div>
+
+<p-dialog
+  header="Influence Mappings"
+  [modal]="true"
+  [(visible)]="isInfluenceMapVisible"
+>
+  <div class="p-table-wrapper">
+    <p-table
+      stripedRows
+      showGridlines
+      emptyMessage="No influence mappings found"
+      [rows]="5"
+      [paginator]="true"
+      [value]="influenceMappings"
+      [tableStyle]="{ 'min-width': '50rem' }"
+    >
+      <ng-template #header>
+          <tr>
+            <th>Sr. No.</th>
+            <th>Source Document</th>
+            <th>Primary Machine</th>
+            <th>Influenced Machine</th>
+            <th>Type</th>
+            <th>Confidence</th>
+            <th>Explanation</th>
+          </tr>
+      </ng-template>
+      <ng-template #body let-influenceMapping let-mappingIndex="rowIndex">
+        <tr>
+          <td>{{ mappingIndex + 1 }}</td>
+          <td>{{ influenceMapping.source_document || '—' }}</td>
+          <td>{{ influenceMapping.primary_machine || '—' }}</td>
+          <td>{{ influenceMapping.influenced_machine || '—' }}</td>
+          <td>{{ influenceMapping.type || '—' }}</td>
+          <td>{{ influenceMapping.confidence || '—' }}</td>
+          <td>{{ influenceMapping.explanation || '—' }}</td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="7">No influence mappings found.</td>
+        </tr>
+    </ng-template>
+    </p-table>
+  </div>
+</p-dialog>

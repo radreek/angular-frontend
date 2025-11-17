@@ -1,0 +1,15 @@
+.files-upload-report-wrapper {
+  flex: 1;
+  padding: 10px 15px;
+
+  .documents-viewer-upload-report-wrapper {
+    max-height: 30vh;
+    overflow-y: scroll;
+  }
+}
+
+.txt-select-folder {
+  font-size: 20px;
+  font-style: italic;
+  margin: 30px 0 0 30px;
+}

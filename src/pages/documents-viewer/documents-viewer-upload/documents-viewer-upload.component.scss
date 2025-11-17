@@ -1,0 +1,61 @@
+.documents-viewer-upload-main-wrapper {
+  margin: 15px 0 0 0;
+
+  .upload-sample-files-wrapper {
+    border: 1px dashed rgba(0, 0, 0, 0.13);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 30px 133px;
+  
+    span {
+      font-size: 17px;
+      font-weight: 600;
+      max-width: 180px;
+      text-align: center;
+    }
+  }
+  
+  .uploaded-files-main-wrapper {
+    margin: 15px 0 0 0;
+  
+    .txt-uploaded-files {
+      font-size: 13px;
+      font-weight: 600;
+    }
+  
+    .uploaded-files-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 5px 0 0 0;
+  
+      .uploaded-file-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 20px 15px 15px;
+  
+        span {
+          color: #000;
+          font-size: 15px;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+  
+  .trash-icon {
+    cursor: pointer;
+    color: #EF4444;
+  }
+  
+  .btn-test-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 15px 0 0 0;
+  }
+}

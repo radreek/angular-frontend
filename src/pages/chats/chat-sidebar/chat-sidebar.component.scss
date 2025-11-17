@@ -1,0 +1,25 @@
+:host ::ng-deep {
+  .p-tree-wrapper {
+    .p-tree {
+      padding: 10px 0 0 0;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .p-tree-node-label {
+      display: inline-block;
+      max-width: 175px;
+      overflow: hidden;
+      text-overflow: ellipsis; 
+      white-space: nowrap;
+    }
+  }
+
+  .selected-deselect-all-btns-wrapper {
+    .p-button {
+      display: flex;
+      gap: 10px;
+      width: 95%;
+    }
+  }
+}

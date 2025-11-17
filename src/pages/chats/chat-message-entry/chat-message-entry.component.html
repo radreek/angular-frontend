@@ -1,0 +1,151 @@
+<input
+  #fileInput
+  type="file"
+  style="display: none;"
+  [accept]='allowedFormats'
+  (change)="onSampleFilesUpload($event)"
+/>
+<div class="flex flex-col gap-[15px] border border-gray-400 p-[0_0_0_15px] rounded-lg shadow-md">
+
+  @if (base64Urls.length || uploadedVideos.length) {
+  <div class="flex flex-wrap gap-[15px] m-[15px_0_0_0]">
+    @for (base64Url of base64Urls; track $index;) {
+      <div class="flex relative">
+        <img [src]="base64Url" style="max-width: 50px; max-height: 40px; object-fit: cover;" />
+        <i
+          class="pi pi-times absolute top-[-10%] right-[-25%] cursor-pointer text-white !text-xs bg-black self-start rounded-full p-[1px_3px]"
+          (click)="onDeleteImageClick($index)"
+        ></i>
+      </div>
+    }
+    
+    @for (video of uploadedVideos; track $index;) {
+      <div class="flex relative items-center bg-orange-100 rounded-lg p-2 max-w-[200px]">
+        <div class="bg-orange-500 rounded-lg p-2 mr-2 flex-shrink-0">
+          <i class="pi pi-file text-white text-sm"></i>
+        </div>
+        
+        <div class="flex flex-col min-w-0">
+          <span class="text-sm font-medium text-gray-900 truncate">{{ video.name }}</span>
+          <span class="text-xs text-gray-500">File</span>
+        </div>
+        
+        <i
+          class="pi pi-times absolute top-[-5px] right-[-5px] cursor-pointer text-white !text-xs bg-black rounded-full p-[2px_4px] "
+          (click)="onDeleteVideoClick($index)"
+        ></i>
+      </div>
+    }
+  </div>
+  }
+
+  <!-- New Structure: Textarea on top, buttons below -->
+  <div class="flex flex-col gap-3">
+    <!-- Textarea Section -->
+    <div class="flex flex-col lg:flex-col dark:bg-gray-900">
+      <p-message *ngIf="emptyError" severity="secondary"
+        >Please type a message to continue</p-message
+      >
+      <div
+        class="flex items-center rounded-md px-4 py-3 bg-white dark:bg-gray-800 w-[95%] "
+        [ngClass]="isFocused && query != ''? 'border-primary-500': 'border-gray-400'"
+      >
+        <textarea
+          #messageBox
+          id="message-box"
+          cols="100"
+          [(ngModel)]="query"
+          (focus)="isFocused = true"
+          (blur)="isFocused = false"
+          (input)="onValueChange($event); adjustTextareaHeight()"
+          (keyup)="onKeyUpChange($event)"
+          (keydown)="onKeyDownChange($event)"
+          placeholder="Type your query"
+          class="resize-none w-full max-h-[180px] h-[24px] overflow-y-hidden overflow-x-hidden box-border text-[16px] border-0 focus:outline-none focus:ring-0 dark:bg-gray-800 dark:text-white scrollbar-thin scrollbar-thumb-violet-600 scrollbar-track-transparent"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Buttons Row -->
+    <div class="flex items-center gap-3 mb-3">
+      <!-- Plus Upload Button -->
+      @if (domain === 'manufacturing' || domain === 'healthcare' || domain === 'finance' || domain === 'education' ) {
+        <p-button icon="pi pi-plus" (onClick)="fileInput.click()" />
+      }
+      
+      <!-- Web Search Toggle -->
+      <div class="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-gray-800 rounded-md border border-gray-400">
+        <i class="pi pi-globe text-gray-600"></i>
+        <span class="text-sm text-gray-700 dark:text-gray-300">Web Search</span>
+        <p-inputSwitch [(ngModel)]="webSearchEnabled" />
+      </div>
+
+      <div class="flex-1"></div>
+
+      <!-- Microphone and Send Icons -->
+      <div class="flex items-center justify-center gap-3 mr-3 mb-0">
+        @if (isRecording) {
+          <div class="flex items-center justify-center gap-4">
+            <div class="p-progress-spinner-wrapper">
+              <p-progress-spinner strokeWidth="5" />
+            </div>
+            <p class="text-nowrap">Listening ...</p>
+            <div
+              class="cancel-icon-wrapper"
+              (click)="onCancelClick()"
+            >
+              <i
+                tooltipPosition="top"
+                pTooltip="Cancel"
+                class="pi pi-times cursor-pointer"
+              ></i>
+            </div>
+            <div
+              class="submit-icon-wrapper"
+              (click)="onSubmitClick()"
+            >
+              <i
+                tooltipPosition="top"
+                pTooltip="Submit"
+                class="pi pi-check cursor-pointer"
+              ></i>
+            </div>
+          </div>
+        } @else {
+          <div
+            class="microphone-icon-wrapper"
+            (click)="onDictateClick()"
+          >
+            <i
+              tooltipPosition="top"
+              pTooltip="Dictate"
+              class="pi pi-microphone cursor-pointer"
+            ></i>
+          </div>
+        }
+
+        <div class="senticon cursor-pointer" [ngClass]="activeClass" (click)="getChatId(username)" >
+          <svg
+            viewBox="0 0 24 24"
+            height="24"
+            width="24"
+            preserveAspectRatio="xMidYMid meet"
+            class=""
+            version="1.1"
+            x="0px"
+            y="0px"
+            enable-background="new 0 0 24 24"
+            xml:space="preserve"
+          >
+            <path
+              fill="#0000003B"
+              d="M1.101,21.757L23.8,12.028L1.101,2.3l0.011,7.912l13.623,1.816L1.112,13.845 L1.101,21.757z"
+            ></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-toast />

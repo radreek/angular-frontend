@@ -1,0 +1,62 @@
+:host ::ng-deep {
+  .btn-view-influence-map-wrapper {
+    .p-button {
+      font-size: 0.75rem;
+
+      &:disabled {
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .p-table-wrapper {
+    .p-datatable-thead > tr > th {
+      background-color: var(--primary-color);
+      color: white;
+      font-weight: 600;
+      padding: 0.8rem ;
+      border: none;
+      border-bottom: 2px solid var(--primary-color);
+      font-size: 1rem;
+
+      
+      &:first-child {
+        border-top-left-radius: 12px;
+      }
+
+      &:last-child {
+        border-top-right-radius: 12px;
+      }
+    }
+      
+    .p-datatable-tbody > tr {
+      border-bottom: 1px solid #e9ecef;
+      
+      &:hover {
+        background: #f8f9fa;
+      }
+      
+      > td {
+        padding: 1rem;
+        border: 1px solid #e9ecef;
+        color: #495057;
+        font-size: 0.95rem;
+        padding: 0.5rem !important;
+      }
+    }
+      
+    .p-paginator {
+      border: none;
+      background: white;
+      padding: 1rem;
+      border-top: 1px solid #e9ecef;
+      
+      .p-paginator-page {
+        &.p-paginator-page-selected {
+          background: #eff6ff;
+          border-color: var(--primary-color);
+        }
+      }
+    }
+  }
+}

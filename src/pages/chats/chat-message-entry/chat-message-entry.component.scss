@@ -1,0 +1,41 @@
+.activeicon svg path {
+  fill: var(--primary-color) !important;
+}
+
+:host ::ng-deep {
+  .p-button-wrapper {
+    .p-button {
+      background: #fff;
+      border: 1px solid #9ca3af;
+      
+      .pi {
+        color: #9ca3af;
+      }
+    }
+  }
+
+  .p-progress-spinner-wrapper {
+    .p-progressspinner {
+      width: 25px;
+      height: 25px;
+    }
+  }
+
+  .cancel-icon-wrapper,
+  .submit-icon-wrapper,
+  .microphone-icon-wrapper {
+    .pi {
+      color: var(--primary-color);
+      font-size: 1.5rem;
+    }
+  }
+}
+// REMOVE all the video preview styles and ADD:
+.video-file-item {
+  background-color: #dbeafe;
+  border: 1px solid #bfdbfe;
+  
+  &:hover {
+    background-color: #bfdbfe;
+  }
+}

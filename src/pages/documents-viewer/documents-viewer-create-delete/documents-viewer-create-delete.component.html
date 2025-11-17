@@ -1,0 +1,24 @@
+<div class="documents-viewer-create-delete-main-wrapper">
+
+  
+  <div class="btn-create-folder-wrapper">
+    <p-button label="Create Folder" icon="pi pi-folder-plus" (onClick)="displayCreateFolderModal = true" />
+  </div>
+  
+  <p-toast />
+  <p-dialog header="Create New Folder" [(visible)]="displayCreateFolderModal" [modal]="true"
+  [style]="{width: '462px' ,height: '250px'}" [closable]="true">
+  <div class="modal-content pt-3">
+    <div class="field">
+      <label for="folderName">Folder Name</label>
+      <input type="text" pInputText id="folderName" [(ngModel)]="newFolderName" placeholder="Enter Folder Name" class="w-full mt-2" />
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text" (click)="displayCreateFolderModal = false"></button>
+    <button pButton type="button" label="Create Folder" (click)="onCreateNewFolder()"></button>
+  </ng-template>
+</p-dialog>
+
+</div>

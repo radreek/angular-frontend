@@ -1,0 +1,194 @@
+<!-- <div class="card !p-1">
+
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-2 border p-1">
+    <div class="flex items-center gap-10">
+      <span class="text-gray-600">Total  Users: <strong>{{masteruserCount}}</strong></span>
+      <span class="text-gray-600"> Onboarded Users: <strong>{{count}}</strong></span>
+      <span class="text-gray-600">Selected Non-Onboarded Users: <strong>{{selectedUsers.length}} </strong></span>
+    </div>
+
+    <div class="flex items-center gap-2 w-full md:w-auto">
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="text"
+          class="p-inputtext-sm form-control w-80 px-4 py-2"
+          [class]="'custom-p-input-text'"
+          (keypress)="searchItem($event)"
+          (keyup)="searchItem($event); dt.filterGlobal(searchStr, 'startsWith')"
+          placeholder="Search Emp Code/Name/Email"
+        />
+      </p-iconfield>
+    </div>
+
+    <div class="flex items-center">
+      <div>
+        <button 
+        pButton type="button" 
+        [label]=" selectedUsers.length > 0 && onboarddisable? 'Please wait':'Onboard'"
+        [disabled]="onboarddisable" 
+        [icon]="selectedUsers.length > 0 && onboarddisable? 'pi pi-spin pi-spinner':'pi pi-arrow-right' "
+        iconPos="right" 
+        class="p-button-primary" 
+        (click)="onboard(); "></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex items-center justify-center mb-2">
+    <p-message
+      severity="secondary"
+      *ngIf="selectedUsers.length > 0"
+      size="small"
+      class=""
+    >
+      <div class="pl-20">
+        <span class="text-gray-900 font-medium">{{ selectedUsers.length }}</span>
+        users are selected.
+      </div>
+      <p-button
+        variant="text"
+        (click)="clearSelection()"
+        [style]="{ padding: '0', width: 'auto', height: 'auto' }"
+        class="pr-20"
+      >
+        <ng-template pTemplate="label">
+          <span class="italic folt-bold">Clear selection</span>
+        </ng-template>
+      </p-button>
+    </p-message>
+  </div>
+
+  <p-table
+    #dt
+    [value]="masterusers"
+    [(selection)]="selectedUsers"
+    (selectionChange)="onSelectionChange($event)"
+    [paginator]="true"
+    [rows]="25"
+    [rowsPerPageOptions]="[5,10,25,50]"
+    [selectionMode]="'multiple'"
+    [globalFilterFields]="['emp_id', 'displayName', 'username']"
+    [responsiveLayout]="'scroll'"
+    class="rounded-xl overflow-hidden"
+    [scrollable]="true"
+    scrollHeight="calc(100vh - 50vh)"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th class="!border-r !border-black-400"><p-tableHeaderCheckbox></p-tableHeaderCheckbox> All</th>
+        <th pSortableColumn="emp_id" class="whitespace-nowrap !border-r !border-black-400 text-center">
+          <div class="flex gap-1">
+            <div>Emp Code</div>
+            <p-sortIcon field="emp_id"></p-sortIcon>
+          </div>
+        </th>
+        <th pSortableColumn="displayName" class="whitespace-nowrap !border-r !border-black-400 text-center ">
+          <div class="flex gap-1 justify-center align-middle">
+            <div>Name</div>
+            <p-sortIcon field="displayName"></p-sortIcon>
+          </div>
+        </th>
+        <th pSortableColumn="username" class="whitespace-nowrap !border-r !border-black-400 text-center">
+          <div class="flex gap-1 justify-center align-middle">
+            <div>Email</div>
+            <p-sortIcon field="username"></p-sortIcon>
+          </div>
+        </th>
+        <th style="min-width:15rem" pSortableColumn="department" class="whitespace-nowrap !border-r !border-black-400 text-center">
+          <div class="flex items-center gap-1 justify-center align-middle">
+            <div>Department</div>
+            <p-sortIcon field="department"></p-sortIcon>
+            <div [ngClass]="{ 'filter-active': getDepartmentFilterActive() }">
+              <p-columnFilter
+              #departmentFilter
+                field="department"
+                matchMode="in"
+                display="menu"
+                appendTo="body"
+                [showMatchModes]="false"
+                [showOperator]="false"
+                [showAddButton]="false"
+              >
+                <ng-template #header>
+                  <div class="px-4 pt-4 pb-0">
+                    <span class="font-bold">Select Department</span>
+                  </div>
+                </ng-template>
+
+                <ng-template #filter let-value let-filter="filterCallback">
+                  <p-multiSelect
+                    [options]="departmentOptions()"
+                    [ngModel]="value"
+                    (ngModelChange)="filter($event)"
+                    placeholder="Select Department(s)"
+                    class="w-full"
+                    display="chip"
+                    [showClear]="true"
+                  ></p-multiSelect>
+                </ng-template>
+              </p-columnFilter>
+            </div>
+          </div>
+        </th>
+
+        <th style="min-width:15rem" pSortableColumn="designation" class="whitespace-nowrap !border-r !border-black-400 text-center">
+          <div class="flex items-center gap-1 justify-center align-middle">
+            <div>Designation</div>
+            <p-sortIcon field="designation"></p-sortIcon>
+            <div [ngClass]="{ 'filter-active': getdesignationFilterActive() }">
+              <p-columnFilter
+              #designationFilter
+                field="designation"
+                matchMode="in"
+                display="menu"
+                appendTo="body"
+                [showMatchModes]="false"
+                [showOperator]="false"
+                [showAddButton]="false"
+              >
+                <ng-template #header>
+                  <div class="px-4 pt-4 pb-0">
+                    <span class="font-bold">Select Designation</span>
+                  </div>
+                </ng-template>
+
+                <ng-template #filter let-value let-filter="filterCallback">
+                  <p-multiSelect
+                    [options]="designationOptions()"
+                    [ngModel]="value"
+                    (ngModelChange)="filter($event)"
+                    placeholder="Select Designation(s)"
+                    class="w-full"
+                    display="chip"
+                    [showClear]="true"
+                  ></p-multiSelect>
+                </ng-template>
+              </p-columnFilter>
+            </div>
+          </div>
+        </th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-user>
+      <tr>
+        <td><p-tableCheckbox [value]="user" [disabled]="isUserOnboarded(user)"></p-tableCheckbox></td>
+        <td>{{ user.emp_id }}</td>
+        <td>{{ user.displayName }}</td>
+        <td>{{ user.username }}</td>
+        <td>{{ user.department }}</td>
+        <td>{{ user.designation }}</td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="9" class="text-center">No users found.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<p-confirmDialog></p-confirmDialog> -->

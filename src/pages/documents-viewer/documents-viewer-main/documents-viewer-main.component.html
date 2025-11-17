@@ -1,0 +1,24 @@
+<div class="bg-white flex gap-[15px] h-full">
+  <div class="px-3 border-r-2 border-gray-200">
+    <app-documents-viewer-create-delete />
+    <app-documents-viewer-folders />
+  </div>
+
+  @if (selectedFolder) {
+    <div class="files-upload-report-wrapper">
+      <app-documents-viewer-files />
+      <div class="documents-viewer-upload-report-wrapper">
+        <app-documents-viewer-upload />
+        <app-documents-viewer-report />
+      </div>
+    </div>
+  } @else {
+    <h2 class="txt-select-folder">
+      Select a folder to view its files.
+    </h2>
+  }
+  
+  <div>
+    <app-documents-viewer-details />
+  </div>
+</div>

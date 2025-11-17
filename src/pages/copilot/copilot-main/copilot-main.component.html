@@ -1,0 +1,207 @@
+<div class="copilot-container">
+  <p-toast></p-toast>
+  
+  <!-- Header -->
+  <div class="copilot-header">
+    <div class="header-content">
+      <h2>Copilot Agent</h2>
+      <p class="header-subtitle">
+        The <strong>Copilot Agent</strong> will Generate Template, Review Template, Deployment
+      </p>
+    </div>
+    <button 
+      pButton 
+      label="New Chat" 
+      icon="pi pi-plus" 
+      class="p-button-outlined"
+      (click)="newChat()">
+    </button>
+  </div>
+
+  <!-- Agent Cards -->
+  <div class="agents-grid">
+    <div 
+      *ngFor="let stage of stages" 
+      class="agent-card"
+      [class.completed]="stage.completed"
+      [class.active]="stage.active">
+      <div class="agent-icon" [style.background]="stage.color + '20'">
+        <i [class]="stage.icon" [style.color]="stage.color"></i>
+      </div>
+      <div class="agent-content">
+        <h3 [style.color]="stage.color">{{ stage.title }}</h3>
+        <p>{{ stage.description }}</p>
+      </div>
+      <div class="agent-status">
+        <i 
+          *ngIf="stage.completed" 
+          class="pi pi-check-circle" 
+          style="color: #10B981; font-size: 1.5rem;">
+        </i>
+        <p-progressSpinner 
+          *ngIf="stage.active"
+          styleClass="small-spinner"
+          strokeWidth="4">
+        </p-progressSpinner>
+      </div>
+    </div>
+  </div>
+
+  <!-- Messages Area -->
+  <div class="messages-container" #messagesContainer>
+    <div 
+      *ngFor="let message of messages" 
+      class="message"
+      [class.user-message]="message.type === 'user'"
+      [class.agent-message]="message.type === 'agent'">
+      
+      <!-- User Message -->
+      <div *ngIf="message.type === 'user'" class="message-content user-content">
+        <p>{{ message.content }}</p>
+        <div class="message-meta">
+          <span class="message-time">
+            {{ message.timestamp | date:'shortTime' }}, {{ message.timestamp | date:'d MMM' }}
+          </span>
+          <div class="message-actions">
+            <i class="pi pi-pencil action-icon"></i>
+            <i class="pi pi-trash action-icon"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Message -->
+      <div *ngIf="message.type === 'agent'" class="message-content agent-content">
+        <div class="agent-header">
+          <div class="agent-logo">
+            <!-- <img src="assets/ai-logo.svg" alt="AI" /> -->
+          </div>
+          <span class="agent-time">{{ message.timestamp | date:'shortTime' }}, {{ message.timestamp | date:'d MMM' }}</span>
+        </div>
+        
+        <p class="agent-text">{{ message.content }}</p>
+
+        <!-- Code Block -->
+        <div *ngIf="message.code" class="code-block-container">
+          <p-tabView>
+            <p-tabPanel header="Preview">
+              <div class="code-preview">
+                <pre><code>{{ message.code }}</code></pre>
+              </div>
+            </p-tabPanel>
+            <p-tabPanel header="Code">
+              <div class="code-view">
+                <pre><code>{{ message.code }}</code></pre>
+              </div>
+            </p-tabPanel>
+          </p-tabView>
+          
+          <div class="code-actions">
+            <button 
+              pButton 
+              icon="pi pi-copy" 
+              class="p-button-text p-button-sm"
+              (click)="copyCode(message.code)"
+              pTooltip="Copy code">
+            </button>
+            <button 
+              pButton 
+              icon="pi pi-download" 
+              class="p-button-text p-button-sm"
+              (click)="downloadCode(message.code, message.fileName || 'code.py')"
+              pTooltip="Download">
+            </button>
+          </div>
+        </div>
+
+        <!-- Next Stage Button -->
+        <div *ngIf="message.agentType" class="next-stage-action">
+          <button 
+            *ngIf="message.agentType === 'code_generation' && !stages[1].completed"
+            pButton 
+            label="Optimization Code"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            class="p-button-rounded next-btn"
+            [disabled]="isLoading"
+            (click)="optimizeCode()">
+          </button>
+          
+          <button 
+            *ngIf="message.agentType === 'optimization' && !stages[2].completed"
+            pButton 
+            label="Testing Agent"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            class="p-button-rounded next-btn testing-btn"
+            [disabled]="isLoading"
+            (click)="generateTests()">
+          </button>
+
+          <button 
+            *ngIf="message.agentType === 'testing' && !stages[3].completed"
+            pButton 
+            label="Run Tests"
+            icon="pi pi-play"
+            iconPos="right"
+            class="p-button-rounded next-btn"
+            [disabled]="isLoading"
+            (click)="runTests()">
+          </button>
+          
+          <button 
+            *ngIf="message.agentType === 'test_run' && !stages[4].completed"
+            pButton 
+            label="Deployment Agent"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            class="p-button-rounded next-btn deployment-btn"
+            [disabled]="isLoading"
+            (click)="deployCode()">
+          </button>
+        </div>
+
+        <div class="message-meta agent-meta">
+          <span class="optimization-label" *ngIf="message.agentType === 'optimization'">
+            Optimization Code
+          </span>
+          <span class="message-time">
+            {{ message.timestamp | date:'shortTime' }}, {{ message.timestamp | date:'d MMM' }}
+          </span>
+          <div class="message-actions">
+            <i class="pi pi-pencil action-icon"></i>
+            <i class="pi pi-trash action-icon"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="isLoading" class="loading-message">
+      <p-progressSpinner strokeWidth="4"></p-progressSpinner>
+      <p>Processing...</p>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-container">
+    <div class="input-wrapper">
+      <i class="pi pi-paperclip attach-icon"></i>
+      <textarea 
+        pInputTextarea
+        [(ngModel)]="userPrompt"
+        placeholder="Write here"
+        rows="1"
+        [autoResize]="true"
+        (keydown.enter)="$any($event).shiftKey || sendMessage()"
+        [disabled]="isLoading">
+      </textarea>
+      <button 
+        pButton 
+        icon="pi pi-send" 
+        class="p-button-rounded send-btn"
+        [disabled]="!userPrompt.trim() || isLoading"
+        (click)="sendMessage()">
+      </button>
+    </div>
+  </div>
+</div>

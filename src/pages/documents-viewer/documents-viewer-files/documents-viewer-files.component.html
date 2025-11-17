@@ -1,0 +1,127 @@
+<!-- @if (files.length) { -->
+@if (true) {
+  <div class="flex items-center justify-between">
+    <div class="txt-selected-folder">{{ selectedFolderName }}</div>
+    <div class="flex items-center justify-end gap-[15px]">
+      <div class="btn-textract-all-wrapper">
+        <p-button
+          label="Textract"
+          icon="pi pi-book"
+          [disabled]="!checkedFiles.length"
+          (onClick)="onTextractSelected()"
+        />
+      </div>
+      <input
+        pInputText
+        type="text"
+        placeholder="Search"
+        (input)="onGlobalFilter($event)"
+      />
+    </div>
+  </div>
+
+  <div class="p-table-wrapper">
+    <p-table
+      #tblFiles
+      stripedRows
+      showGridlines
+      [rows]="5"
+      [value]="files"
+      [paginator]="true"
+      [columns]="selectedColumns"
+      [tableStyle]="{ 'min-width': '50rem' }"
+      [globalFilterFields]="['filename', 'type', 'size']"
+      [(selection)]="checkedFiles"
+    >
+        <ng-template #caption>
+            <p-multiselect display="chip" [options]="cols" [(ngModel)]="selectedColumns" optionLabel="header" selectedItemsLabel="{0} columns selected" [style]="{ 'min-width': '200px' }" placeholder="Choose Columns" />
+        </ng-template>
+        <ng-template #header let-columns>
+            <tr>
+                <th><p-tableHeaderCheckbox /></th>
+                <th>Sr. No.</th>
+                @for (col of columns; track $index) {
+                  <th>
+                    {{ col.header }}
+                  </th>
+                }
+                <th>Actions</th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-file let-columns="columns" let-fileIndex="rowIndex">
+            <tr>
+                <td>
+                  <p-tableCheckbox [value]="file" />
+                </td>
+                <td>{{ fileIndex + 1 }}</td>
+                @for (col of columns; track $index) {
+                  <td>
+                    @if (col.field === 'filename') {
+                      <a
+                        target="_blank"
+                        class="underline"
+                        [href]="file?.presigned_url || '#'"
+                      >
+                        {{ file[col.field] || '—' }}
+                      </a>
+                    } @else {
+                      {{ file[col.field] || '—' }}
+                    }
+                  </td>
+                }
+                <td style="display: flex; gap: 15px">
+                  <i
+                    class="pi pi-trash cursor-pointer"
+                    style="color: #d9342b"
+                    pTooltip="Delete File"
+                    tooltipPosition="top"
+                    (click)="op.toggle($event)"
+                  ></i>
+                  <i
+                    style="color: #5D6D7E;"
+                    class="pi pi-file cursor-pointer"
+                    pTooltip="File Details"
+                    tooltipPosition="top"
+                    (click)="setSelectedFileName(file.filename)"
+                  ></i>
+
+                  <p-popover #op [dismissable]="true">
+                    <div>
+                      <h3
+                        class="text-sm font-medium text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-2"
+                      >
+                        Delete File
+                      </h3>
+                      <p class="text-sm text-gray-500 dark:text-gray-300 mt-2">
+                        This will delete the file
+                      </p>
+                    </div>
+                    <div class="flex justify-end p-3">
+                      <p-button
+                        variant="outlined"
+                        severity="secondary"
+                        label="Cancel"
+                        [size]="'small'"
+                        class="!px-2"
+                        (onClick)="op.toggle($event); "
+                      />
+                      <p-button
+                        [raised]="true"
+                        severity="danger"
+                        label="Delete"
+                        [size]="'small'"
+                        class="!px-2"
+                        (onClick)="
+                          op.toggle($event);
+                          deleteFile(file.filename);"
+                      />
+                    </div>
+                  </p-popover>
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+  </div>
+}
+
+<p-toast />

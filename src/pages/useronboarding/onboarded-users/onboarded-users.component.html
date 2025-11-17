@@ -1,0 +1,476 @@
+<!-- <div class="flex md:flex-row gap-2 h-screen w-full overflow-hidden">
+<div class="card !mb-4 w-full">
+    <div class="mb-2" *ngIf="!status">
+    <p-progressbar mode="indeterminate" [style]="{ height: '6px' }"  />
+    </div>
+    <div class="flex flex-col justify-stretch">
+      <div class="flex flex-col flex-grow">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4 gap-2" >
+        <div class="flex items-center gap-2 w-full md:w-auto">
+        <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+        pInputText
+        type="text"
+        class="p-inputtext-sm form-control w-80 px-4 py-2"
+        [class]="'custom-p-input-text'"
+        (keypress)="searchItem($event)"
+        (keyup)="searchItem($event); dt.filterGlobal(searchStr, 'startsWith')"
+        placeholder="Search Emp Code/Name/Email"
+        />
+        </p-iconfield>
+        <span class="text-gray-600">Total Onboarded Users: <strong>{{count}}</strong></span>
+        </div>
+        <div class="flex items-center gap-10">
+        <button
+        pButton
+        type="button"
+        *ngIf="selectedUsers.length > 1"
+        [icon]="deletedisabled? 'pi pi-spin pi-spinner':'pi pi-trash' "
+        [label]="deletedisabled? 'Please wait':'Delete'"
+        [disabled]="deletedisabled"
+        class="!bg-red-100 !text-red-600 text-lg font-bold px-5 py-2 !border-0"
+        (click)="popoverdeletebulk.toggle($event)"
+        ></button>
+
+        <div>
+        <button
+        pButton
+        type="button"
+        label="Manage Access"
+        icon="pi pi-user"
+        iconPos="right"
+        class="p-button-primary"
+        (click)="showDialog()"
+        [disabled]="selectedUsers.length < 2"
+        ></button>
+        </div>
+
+        <div>
+        <button
+        pButton
+        type="button"
+        label="Onboard New Users"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+        class="p-button-primary"
+        (click)="openModal()"
+        ></button>
+        </div>
+        </div>
+        </div>
+        <div class="flex items-center justify-center mb-2 " >
+        <p-message
+        severity="secondary"
+        *ngIf="selectedUsers.length > 1"
+        size="small"
+        class=""
+        >
+        <div class="pl-20">
+        <span class="text-gray-900 font-medium">{{ selectedUsers.length }}</span>
+        users are selected.
+        </div>
+        <p-button
+        variant="text"
+        (click)="clearSelection()"
+        [style]="{ padding: '0', width: 'auto', height: 'auto' }"
+        class="pr-20"
+        >
+        <ng-template pTemplate="label">
+        <span class="italic folt-bold">Clear selection</span>
+        </ng-template>
+        </p-button>
+        </p-message>
+        </div>
+
+        <div  >
+        <p-table
+        #dt
+        [value]="users"
+        [(selection)]="selectedUsers"
+        (selectionChange)="onSelectionChange($event)"
+        [paginator]="true"
+        [rows]="25"
+        [rowsPerPageOptions]="[5,10,25,50]"
+        [selectionMode]="'multiple'"
+        [globalFilterFields]="['emp_id', 'displayName', 'username']"
+        [responsiveLayout]="'scroll'"
+        class="rounded-xl overflow-hidden "
+        [scrollable]="true"
+        scrollHeight="calc(100vh - 38vh)"
+        [resizableColumns]="true"
+        styleClass="text-center align-middle"
+        sortField="created_at"
+        [sortOrder]="-1"
+        >
+
+        >
+        <ng-template pTemplate="header">
+        <tr>
+        <th class="!border-r !border-black-400">
+        <p-tableHeaderCheckbox></p-tableHeaderCheckbox> All
+        </th>
+        <th
+        pSortableColumn="emp_id"
+        pResizableColumn
+        class="whitespace-nowrap !border-r !border-black-400 w-[30%]"
+        >
+        <div class="flex gap-1 justify-center align-middle">
+        <div>Emp Code</div>
+        <p-sortIcon field="emp_id"></p-sortIcon>
+        </div>
+        </th>
+        <th
+        pSortableColumn="displayName"
+        pResizableColumn
+        class="whitespace-nowrap !border-r !border-black-400 text-center"
+        >
+        <div class="flex gap-1 justify-center align-middle">
+        <div>Name</div>
+        <p-sortIcon field="displayName"></p-sortIcon>
+        </div>
+        </th>
+        <th
+        pSortableColumn="username"
+        pResizableColumn
+        class="whitespace-nowrap !border-r !border-black-400"
+        >
+        <div class="flex gap-1 justify-center align-middle">
+        <div>Email</div>
+        <p-sortIcon field="username"></p-sortIcon>
+        </div>
+        </th>
+        <th
+        pSortableColumn="created_at"
+        pResizableColumn
+        class="whitespace-nowrap !border-r !border-black-400"
+        >
+        <div class="flex gap-1 justify-center align-middle">
+        <div>Onboarded On</div>
+        <p-sortIcon field="created_at"></p-sortIcon>
+        </div>
+        </th>
+        <th
+        pSortableColumn="department"
+        pResizableColumn
+        style="min-width:15rem"
+        class="whitespace-nowrap !border-r !border-black-400 justify-center align-middle"
+        >
+        <div class="flex items-center gap-1 justify-center align-middle">
+        <div>Department</div>
+        <p-sortIcon field="department"></p-sortIcon>
+        <div [ngClass]="{ 'filter-active': getDepartmentFilterActive() }">
+        <p-columnFilter
+        field="department"
+        matchMode="in"
+        display="menu"
+        appendTo="body"
+        [showMatchModes]="false"
+        [showOperator]="false"
+        [showAddButton]="false"
+        >
+        <ng-template #header>
+          <div class="px-4 pt-4 pb-0">
+            <span class="font-bold">Select Department</span>
+          </div>
+        </ng-template>
+        <ng-template #filter let-value let-filter="filterCallback">
+          <p-multiSelect
+            [options]="departmentOptions()"
+            [ngModel]="value"
+            (ngModelChange)="filter($event)"
+            placeholder="Select Department(s)"
+            class="w-full"
+            display="chip"
+            [showClear]="true"
+          ></p-multiSelect>
+        </ng-template>
+        </p-columnFilter>
+        </div>
+        </div>
+        </th>
+        <th
+        pSortableColumn="designation"
+        pResizableColumn
+        style="min-width:15rem"
+        class="whitespace-nowrap !border-r !border-black-400 justify-center align-middle"
+        >
+        <div class="flex items-center gap-1 justify-center align-middle">
+        <div>Designation</div>
+        <p-sortIcon field="designation"></p-sortIcon>
+        <div [ngClass]="{ 'filter-active': getdesignationFilterActive() }">
+        <p-columnFilter
+        field="designation"
+        matchMode="in"
+        display="menu"
+        appendTo="body"
+        [showMatchModes]="false"
+        [showOperator]="false"
+        [showAddButton]="false"
+        >
+        <ng-template #header>
+          <div class="px-4 pt-4 pb-0">
+            <span class="font-bold">Select Designation</span>
+          </div>
+        </ng-template>
+        <ng-template #filter let-value let-filter="filterCallback">
+          <p-multiSelect
+            [options]="designationOptions()"
+            [ngModel]="value"
+            (ngModelChange)="filter($event)"
+            placeholder="Select Designation(s)"
+            class="w-full"
+            display="chip"
+            [showClear]="true"
+          ></p-multiSelect>
+        </ng-template>
+        </p-columnFilter>
+        </div>
+        </div>
+        </th>
+        <th
+        pSortableColumn="role"
+        pResizableColumn
+        class="whitespace-nowrap !border-r !border-black-400"
+        >
+        <div class="flex gap-2 justify-center align-middle">
+        <div>Platform Role</div>
+        <p-sortIcon field="role"></p-sortIcon>
+        </div>
+        </th>
+        <th
+        pSortableColumn="allowed_agents"
+        pResizableColumn
+        class="whitespace-nowrap !border-r !border-black-400  "
+        >
+        <div class="flex gap-2 justify-center align-middle">
+        <div>Accessible Function</div>
+        <p-sortIcon field="allowed_agents"></p-sortIcon>
+        </div>
+        </th>
+        <th class="whitespace-nowrap ">Action</th>
+        </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-user>
+        <tr >
+        <td ><p-tableCheckbox [value]="user" [disabled]="user.role === 'admin'"></p-tableCheckbox></td>
+        <td >{{ user.emp_id }}</td>
+        <td>{{ user.displayName }}</td>
+        <td>{{ user.username}}</td>
+        <td >{{ user.created_at | date:'dd-MM-YYYY' }}</td>
+        <td>{{ user.department }}</td>
+        <td>{{ user.designation }}</td>
+        <td>
+        <p-select
+        [options]="userroles"
+        [(ngModel)]="user.role"
+        (onChange)="onRoleChange(user)"
+        class="w-32 !text-sm !p-0 h-10 p-inputtext !border-0 !shadow-none"
+        appendTo="body"
+        [disabled]="user.username==getUserName()"
+        ></p-select>
+        </td>
+        <td >
+        <div class="flex justify-between items-center w-full">
+        <div
+        class="overflow-hidden text-ellipsis whitespace-nowrap max-w-[200px] flex-1"
+        title="{{ user.allowed_agents.join(', ') }}"
+        >
+        {{ user.role=='user'? user.allowed_agents.join(', ') :'All Functions' }}
+        </div>
+        <div class="ml-2" >
+        <i
+        class="pi pi-pencil"
+        [ngClass]="{ 'disabled-icon': user.role !== 'user' }"
+        style="cursor: pointer;"
+        (click)="onEditUser($event, user)"
+
+        title="Edit allowed agents"
+
+        ></i>
+        </div>
+        </div>
+        </td>
+        <td class="text-center">
+        <button
+        pButton
+        icon="pi pi-trash"
+        class="p-button-text p-button-danger p-0"
+        (click)="userToDelete = user; popoverdeletesingle.toggle($event)"
+        [disabled]="user.username==getUserName()">
+        </button>
+        </td>
+        </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage" >
+        <tr>
+        <td colspan="9" class="text-center">No users found.</td>
+        </tr>
+        </ng-template>
+        </p-table>
+        </div>
+      </div>
+      <div
+        class="flex  items-center justify-center text-center text-xs text-gray-500 dark:text-gray-400"
+        app-footer
+      ></div>
+    </div>
+</div>
+</div>
+
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<p-popover #popoverdeletebulk [dismissable]="true">
+  <div class="p-3">
+    <div class="mb-2">
+      <i class="pi pi-exclamation-triangle !text-4xl !text-red-500"></i>
+    </div>
+    <p>This will delete all the selected users <br />(Except admins). Do you want to proceed?</p>
+    <div class="flex justify-content-end mt-3 gap-2">
+      <button
+        pButton
+        type="button"
+        label="Yes"
+        [disabled]="deletedisabled"
+        class="p-button-sm p-button-danger"
+        (click)="confirmDelete()"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="No"
+        class="p-button-sm p-button-secondary"
+        (click)="popoverdeletebulk.hide()"
+      ></button>
+    </div>
+  </div>
+</p-popover>
+
+<p-popover #popoverdeletesingle [dismissable]="true">
+  <div style="padding: 1em; max-width: 250px;">
+    <p>Do you wish to delete this user?</p>
+    <div class="flex justify-content-end mt-3 gap-2">
+      <button
+        pButton
+        type="button"
+        label="Yes"
+        class="p-button-sm p-button-danger"
+        (click)="confirmDeleteuser()"
+      ></button>
+      <button
+        pButton
+        type="button"
+        label="No"
+        class="p-button-sm p-button-secondary"
+        (click)="popoverdeletesingle.hide()"
+      ></button>
+    </div>
+  </div>
+</p-popover>
+
+ <p-popover #manageaccess>
+    <p-listbox 
+      [options]="options"
+      [(ngModel)]="selectedValuesingleuser"
+      optionLabel="label"
+      optionValue="value"
+      [multiple]="true"
+      [filter]="true"
+      filterPlaceholder="Search label..."
+      [checkbox]="true"
+      class="w-full"
+    ></p-listbox>
+     <div class="mt-4 flex justify-between ">
+     
+      <button 
+        pButton 
+        type="button" 
+        label="Cancel" 
+        class="p-button-secondary  " 
+        [disabled]="selectedValuesingleuser.length <= 0"
+        (click)="cancel()"
+      ></button>
+       <button 
+        pButton 
+        type="button" 
+        label="Save" 
+        class="mr-2" 
+        [disabled]="selectedValuesingleuser.length <= 0"
+        (click)="grantsingleuser()"
+      ></button>
+    </div>
+
+ </p-popover>
+      <p-dialog 
+      header="Fetched Users List" 
+      [(visible)]="isModalOpen"
+      [modal]="true"
+      [closable]="true"
+      [baseZIndex]="10000"
+      
+      [dismissableMask]="true"
+       [contentStyle]="{height: '100%', overflow: 'hidden'}"
+      >
+      <app-onboard-userlist *ngIf="isModalOpen" (close)="closeModal($event)"></app-onboard-userlist>
+    </p-dialog>
+<p-dialog 
+  header="Manage Access Functions" 
+  [modal]="true" 
+  [(visible)]="visible"
+>
+  <div class="flex flex-row">
+    <div class="p-4">
+      <p-listbox 
+        [options]="options"
+        [(ngModel)]="selectedValues"
+        optionLabel="label"
+        optionValue="value"
+        [multiple]="true"
+        [filter]="true"
+        filterPlaceholder="Search label..."
+        [checkbox]="true"
+        class="w-full"
+      ></p-listbox>
+
+      <div class="mt-4 flex justify-between">
+        <button 
+          pButton 
+          type="button" 
+          label="Revoke" 
+          class="p-button-secondary !border-red-500 !text-red-500" 
+          [disabled]="selectedValues.length <= 0"
+          (click)="clearAll()"
+        ></button>
+
+        <button 
+          pButton 
+          type="button" 
+          label="Grant" 
+          class="mr-2" 
+          [disabled]="selectedValues.length <= 0"
+          (click)="grant()"
+        ></button>
+      </div>
+    </div>
+
+    <div class="w-px bg-gray-300 mx-2"></div>
+
+    <div class="card" *ngIf="selectedValues.length > 0">
+      <div class="mb-2">Selected Divisions</div>
+
+      <div *ngFor="let value of selectedValues" class="mb-2">
+        <p-button
+          [label]="value"
+          icon="pi pi-times"
+          iconPos="right"
+          class="p-button-sm selected-value-button"
+          (onClick)="removeValue(value)"
+          size="small"
+        ></p-button>
+      </div>
+    </div>
+  </div>
+</p-dialog> -->

@@ -1,0 +1,59 @@
+<div class="documents-viewer-details-main-wrapper">
+  @if (isNonEmptyObject(fileDetails)) {
+    <div class="file-details-wrapper">
+      <h2 class="txt-file-details">File Details</h2>
+      <div class="file-detail-wrapper">
+        <p class="txt-file-detail">
+          <strong>Name:</strong>
+          <span>{{ fileDetails?.name || '—' }}</span>
+        </p>
+        <p class="txt-file-detail">
+          <strong>Type:</strong>
+          <span>{{ fileDetails?.type || '—' }}</span>
+        </p>
+        <p class="txt-file-detail">
+          <strong>Size:</strong>
+          <span>{{ fileDetails?.size || '—' }}</span>
+        </p>
+        <p class="txt-file-detail">
+          <strong>Uploaded By:</strong>
+          <span>{{ fileDetails?.uploaded_by || '—' }}</span>
+        </p>
+        <p class="txt-file-detail">
+          <strong>Labels:</strong>
+          <span>{{ fileDetails?.labels || '—' }}</span>
+        </p>
+      </div>
+    </div>
+  
+    <div class="tag-repair-manual-wrapper">
+      <h3 class="txt-tag-repair-manual">
+        Tag Repair Manual
+      </h3>
+      <p style="margin: 15px 0">
+        Primary Machine (Being Repaired)
+      </p>
+      <div class="p-dropdown-wrapper">
+        <p-dropdown optionLabel="name" placeholder="Select a Primary Machine" [options]="primaryMachines"
+          [(ngModel)]="selectedPrimaryMachine" />
+      </div>
+      <p style="margin: 15px 0">
+        Machines Influenced by This Repair
+      </p>
+      <div class="p-multi-select-wrapper">
+        <p-multiSelect optionLabel="name" placeholder="Choose machines" [options]="influencedMachines"
+          [(ngModel)]="selectedInfluencedMachines" />
+      </div>
+  
+      <div class="btn-save-influence-mapping-wrapper">
+        <p-button
+          icon="pi pi-save"
+          label="Save Influence Mapping"
+          (onClick)="onSaveInfluenceMapping()"
+        />
+      </div>
+    </div>
+  }
+</div>
+
+<p-toast />

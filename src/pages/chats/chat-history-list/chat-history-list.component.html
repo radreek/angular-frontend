@@ -1,0 +1,60 @@
+<div #historyScrollContainer
+  class="max-h-[82vh] overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-track]:bg-gray-50 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gray-300 hover:[&::-webkit-scrollbar-thumb]:bg-gray-400 dark:[&::-webkit-scrollbar-track]:bg-gray-900 dark:[&::-webkit-scrollbar-thumb]:bg-gray-400 dark:hover:[&::-webkit-scrollbar-thumb]:bg-gray-300"
+  (scroll)="onScroll()">
+  <ng-container *ngFor="let group of groupedChats()">
+    <div class="mb-4">
+      <h2 class="text-base font-medium text-gray-500 dark:text-gray-300 m-2 ml-3">
+        {{ group.category }}
+      </h2>
+      <!-- <ul class="space-y-2" (mouseleave)="hoveredIndex = chatId();"> -->
+      <ul class="space-y-2">
+        <ng-container *ngFor="let chat of group.chats">
+          <li (click)="openChat(chat.chat_id)" class="flex items-center gap-2 rounded-md px-3 py-3 cursor-pointer"
+            [ngClass]="{
+              'bg-primary-100 text-gray-800 dark:bg-gray-800 dark:text-gray-100':
+                chat.chat_id === chatId(),
+              'bg-transparent text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800':
+                chat.chat_id !== chatId(),
+            }">
+            <div><i class="pi pi-comment"></i></div>
+            <div class="text-base font-medium truncate flex-1 px-2 max-w-[200px]">
+              {{ chat.title }}
+            </div>
+            <div [style.display]="chat.chat_id == chatId() ? 'block' : 'none'">
+              <div
+                class="hover:!text-red-500"
+                (click)="op.toggle($event);"
+              >
+                <i class="pi pi-trash"></i>
+              </div>
+              <p-popover #op [dismissable]="true">
+                <div>
+                  <h3
+                    class="text-sm font-medium text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700 pb-2">
+                    Delete Chat
+                  </h3>
+                  <p class="text-sm text-gray-500 dark:text-gray-300 mt-2">
+                    This will delete the chat
+                  </p>
+                </div>
+                <div class="flex justify-end p-3">
+                  <p-button variant="outlined" severity="secondary" label="Cancel" [size]="'small'" class="!px-2"
+                    (onClick)="op.toggle($event); " />
+                  <p-button [raised]="true" severity="danger" label="Delete" [size]="'small'" class="!px-2" (onClick)="
+                      op.toggle($event);
+                      deleteChat(chat.chat_id);" />
+                </div>
+              </p-popover>
+            </div>
+          </li>
+        </ng-container>
+      </ul>
+    </div>
+  </ng-container>
+
+  <div class="mb-8 mt-8 text-center" *ngIf="isLoading()">
+    <i class="pi pi-spin pi-spinner-dotted"></i>
+  </div>
+</div>
+
+<p-toast></p-toast>

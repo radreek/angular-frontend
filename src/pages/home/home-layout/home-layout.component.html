@@ -1,0 +1,148 @@
+@if (domain === 'manufacturing' || domain === 'healthcare' || domain === 'finance' || domain === 'education') {
+  <div class="home-container">
+  <div class="logo-container">
+    <div class="logo">
+      <img src="/machine-mesh-logo.svg" alt="AiXponent Logo" class="logo-icon" />
+    </div>
+  </div>
+
+  <main class="main-content">
+    <section class="welcome-section">
+      <h1 class="welcome-title">
+        Welcome to the Machine Mesh AI Assistant
+      </h1>
+    </section>
+
+    <section class="content-grid">
+      <!-- Left Column -->
+      <div class="content-column">
+        <div class="section-icon-container">
+          <div class="section-icon-placeholder">
+            <img src="/Chats.svg" alt="Chat Icon" class="logo-icon" />
+          </div>
+        </div>
+        <h2 class="section-title">This assistant helps you:</h2>
+        <div class="section-content">
+          <p>Answer Your Questions: Get quick and accurate responses to your queries.</p>
+          <p>Document Management: Easily browse, upload, and organize your organization’s manuals.</p>
+          <p>Glossary Access: View and contribute to a shared glossary of standard terms.</p>
+          <p>User Notes: Create and manage personal notes to keep track of important information.</p>
+        </div>
+      </div>
+
+      <!-- Center Column -->
+      <div class="content-column">
+        <div class="section-icon-container">
+          <div class="section-icon-placeholder">
+            <img src="/Vector.svg" alt="Tips Icon" class="logo-icon" />
+          </div>
+        </div>
+        <h2 class="section-title">Quick Tips:</h2>
+        <div class="section-content">
+          <div class="content-item">
+            <p>Start a Conversation: Use the Chatbot tab to ask questions or get help.</p>
+          </div>
+          <div class="content-item">
+            <p>Manage Documents: Use the Document Viewer to upload, organize, or review manuals.</p>
+          </div>
+          <div class="content-item">
+            <p>Admin Tools: Admins can create or delete folders and manage document versions.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="content-column">
+        <div class="section-icon-container">
+          <div class="section-icon-placeholder">
+            <img src="/help.svg" alt="Help Icon" class="logo-icon" />
+          </div>
+        </div>
+        <h2 class="section-title">Need help?</h2>
+        <div class="section-content">
+          <p>Use the sidebar to access all main features and navigate through the assistant.</p>
+          <p>For further assistance, contact your system administrator or refer to your company’s onboarding guide.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <router-outlet></router-outlet>
+</div>
+}
+@else {
+<div class="home-container">
+  <div class="logo-container">
+    <div class="logo">
+      <img src="/machine-mesh-logo.svg" alt="AiXponent Logo" class="logo-icon" />
+    </div>
+  </div>
+
+  <main class="main-content">
+    <section class="welcome-section">
+      <h1 class="welcome-title">
+        Welcome to the NBFC Financial Assistant
+      </h1>
+      <p class="tagline">
+        Empowering Non-Banking Financial Companies with tailored solutions.
+      </p>
+    </section>
+
+    <section class="content-grid">
+      <!-- Left Column -->
+      <div class="content-column">
+        <div class="section-icon-container">
+          <div class="section-icon-placeholder">
+            <img src="/Chats.svg" alt="Chat Icon" class="logo-icon" />
+          </div>
+        </div>
+        <h2 class="section-title">This assistant helps you:</h2>
+        <div class="section-content">
+          <p>Quick Financial Queries: Get precise answers to your NBFC related questions.</p>
+          <p>Document Management: Easily upload, access, and manage NBFC-specific manuals and documents.</p>
+          <p>Glossary Access: Explore financial terms and acronyms specific to NBFCs.</p>
+          <p>User Notes: Personalize your workspace with notes for easy reference.</p>
+        </div>
+      </div>
+
+      <!-- Center Column -->
+      <div class="content-column">
+        <div class="section-icon-container">
+          <div class="section-icon-placeholder">
+            <img src="/Vector.svg" alt="Tips Icon" class="logo-icon" />
+          </div>
+        </div>
+        <h2 class="section-title">Quick Tips:</h2>
+        <div class="section-content">
+          <div class="content-item">
+            <p>Use the Chatbot tab for assistance with NBFC compliance and operations.</p>
+          </div>
+          <div class="content-item">
+            <p>Organize your documents with intelligent tagging and version control.</p>
+          </div>
+          <div class="content-item">
+            <p>Admins can manage user roles, permissions, and document workflows efficiently.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="content-column">
+        <div class="section-icon-container">
+          <div class="section-icon-placeholder">
+            <img src="/help.svg" alt="Help Icon" class="logo-icon" />
+          </div>
+        </div>
+        <h2 class="section-title">Need help?</h2>
+        <div class="section-content">
+          <p>Access all features conveniently from the sidebar.</p>
+          <p>Contact your system administrator for tailored support.</p>
+          <p>Refer to the NBFC onboarding guide for full platform capabilities.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <router-outlet></router-outlet>
+</div>
+}

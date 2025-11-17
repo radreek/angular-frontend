@@ -1,0 +1,182 @@
+<div class="glossary-container">
+  <div class="table-container">
+    <div class="header-section">
+      <div class="title-section">
+        <h1 class="main-title">Glossary of Terms</h1>
+        <p class="subtitle">A collaborative collection of important terminology</p>
+      </div>
+
+      <div class="controls-section">
+        <div class="search-container">
+          <span class="p-input-icon-right">
+            <i class="pi pi-search search-icon" (click)="onSearch()"></i>
+            <input type="text" pInputText placeholder="Search for a term" [(ngModel)]="searchQuery"
+              (input)="onSearchInput()" (keyup.enter)="onSearch()" class="search-input" />
+          </span>
+        </div>
+
+        <button pButton type="button" label="Add New Term" icon="pi pi-plus" class="add-btn"
+          (click)="openAddModal()"></button>
+      </div>
+    </div>
+
+      <div class="loading-state" *ngIf="loading && glossaryTerms.length === 0">
+        <i class="pi pi-spin pi-spinner"></i>
+        <span class="loading-text">Loading glossaries</span>
+      </div>
+
+    <div class="p-table-wrapper" *ngIf="!loading || glossaryTerms.length > 0">
+      <p-table [value]="filteredTerms" [paginator]="true" [rows]="rows" styleClass="custom-table"
+        [tableStyle]="{ 'min-width': '100%' }">
+        <ng-template pTemplate="header">
+          <tr class="table-header">
+            <th>
+              <div class="header-content">
+                <span>Sr No</span>
+              </div>
+            </th>
+            <th class="sortable-header" (click)="onSort('term')">
+              <div class="header-content">
+                <span>Glossary Term Title</span>
+                <i [class]="getSortIcon('term')" class="sort-icon"></i>
+              </div>
+            </th>
+            <th class="sortable-header" (click)="onSort('definition')">
+              <div class="header-content">
+                <span>Definition</span>
+                <i [class]="getSortIcon('definition')" class="sort-icon"></i>
+              </div>
+            </th>
+            <th class="sortable-header" (click)="onSort('added_by')">
+              <div class="header-content">
+                <span>Added by</span>
+                <i [class]="getSortIcon('added_by')" class="sort-icon"></i>
+              </div>
+            </th>
+            <th class="sortable-header" (click)="onSort('timestamp')">
+              <div class="header-content">
+                <span>Date & Time</span>
+                <i [class]="getSortIcon('timestamp')" class="sort-icon"></i>
+              </div>
+            </th>
+            <th class="actions-header">
+              <span>Actions</span>
+            </th>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="body" let-term let-rowIndex="rowIndex">
+          <tr class="table-row">
+            <td class="sr-no-cell">{{ rowIndex + 1 }}</td>
+            <td class="term-cell">{{ term.term }}</td>
+            <td class="definition-cell" [pTooltip]="term.definition" tooltipPosition="top">
+              {{ getTruncatedDefinition(term.definition) }}
+            </td>
+            <td class="added-by-cell">{{ term.added_by }}</td>
+            <td class="date-cell">{{ formatDate(term.timestamp) }}</td>
+            <td class="actions-cell">
+              <div class="action-buttons">
+                <button pButton type="button" icon="pi pi-pencil"
+                  class="p-button-rounded p-button-text p-button-sm edit-btn" (click)="openEditModal(term)"
+                  pTooltip="Edit"></button>
+                <button pButton type="button" icon="pi pi-trash"
+                  class="p-button-rounded p-button-text p-button-sm delete-btn" (click)="deleteTerm(term)"
+                  pTooltip="Delete"></button>
+                <button pButton type="button" icon="pi pi-eye"
+                  class="p-button-rounded p-button-text p-button-sm view-btn" (click)="viewTerm(term)"
+                  pTooltip="View"></button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="6" class="empty-message">No terms found</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Term Modal -->
+<p-dialog header="Add Glossary Of Terms" [(visible)]="displayAddModal" [modal]="true"
+  [style]="{width: '588px' ,height: '462px'}" [closable]="true">
+  <div class="modal-content">
+    <div class="field">
+      <label for="term">Term</label>
+      <input type="text" pInputText id="term" [(ngModel)]="newTerm.term" placeholder="Enter term" class="w-full" />
+    </div>
+
+    <div class="field">
+      <label for="definition">Definition</label>
+      <textarea pInputTextarea id="definition" [(ngModel)]="newTerm.definition" placeholder="Enter definition" rows="4"
+        class="w-full"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text" (click)="displayAddModal = false"></button>
+    <button pButton type="button" label="Add Term" (click)="addNewTerm()"
+      [disabled]="!newTerm.term || !newTerm.definition"></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Edit Term Modal -->
+<p-dialog header="Edit Term" [(visible)]="displayEditModal" [modal]="true" [style]="{width: '500px'}" [closable]="true">
+  <div class="modal-content">
+    <div class="field">
+      <label for="editTerm">Term</label>
+      <input type="text" pInputText id="editTerm" [(ngModel)]="editTermData.term" readonly class="w-full" />
+    </div>
+
+    <div class="field">
+      <label for="editDefinition">Definition</label>
+      <textarea pInputTextarea id="editDefinition" [(ngModel)]="editTermData.new_definition"
+        placeholder="Enter definition" rows="4" class="w-full"></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text" (click)="displayEditModal = false"></button>
+    <button pButton type="button" label="Update Term" (click)="updateTerm()"
+      [disabled]="!editTermData.new_definition"></button>
+  </ng-template>
+</p-dialog>
+
+<!-- View Term Modal -->
+<p-dialog header="View Term Details" [(visible)]="displayViewModal" [modal]="true" [style]="{width: '500px'}"
+  [closable]="true">
+  <div class="modal-content">
+    <div class="field">
+      <label><strong>Term:</strong></label>
+      <p>{{ viewTermData.term }}</p>
+    </div>
+
+    <div class="field">
+      <label><strong>Definition:</strong></label>
+      <p>{{ viewTermData.definition }}</p>
+    </div>
+
+    <div class="field">
+      <label><strong>Added by:</strong></label>
+      <p>{{ viewTermData.added_by }}</p>
+    </div>
+
+    <div class="field">
+      <label><strong>Date & Time:</strong></label>
+      <p>{{ formatDate(viewTermData.timestamp) }}</p>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Close" (click)="displayViewModal = false"></button>
+  </ng-template>
+</p-dialog>
+
+<!-- Toast Messages -->
+<p-toast></p-toast>
+
+<!-- Confirmation Dialog -->
+<p-confirmDialog></p-confirmDialog>

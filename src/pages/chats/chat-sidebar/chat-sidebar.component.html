@@ -1,0 +1,51 @@
+<div class="flex flex-col h-full">
+    <div class="flex-1 overflow-auto border-b border-gray-200 dark:border-gray-700">    
+      <!-- History List Section -->
+    <div style="display: flex; gap: 15px;">
+      <div>
+        <div class="h-12 pt-2 text-center">
+          <p-button
+            label="New Chat"
+            icon="pi pi-plus"
+            [size]="'small'"
+            styleClass="!px-4"
+            (click)="openNewChat()"
+          />
+        </div>
+        <app-chat-history-list></app-chat-history-list>
+      </div>
+      
+      @if (files.length && (domain === 'manufacturing' || domain === 'healthcare' || domain === 'finance' || domain === 'education' )) {
+        <div class="border-l border-gray-200 dark:border-gray-700 pl-4"></div>
+        <div class="flex flex-col p-3">
+          <div class="flex gap-3 pl-10">
+            <p-checkbox
+              inputId="chbkSelectAll"
+              [binary]="true"
+              [(ngModel)]="isSelectedAll"
+              (onChange)="onSelectAllChange($event)"
+            />
+            <label for="chbkSelectAll">Select All</label>
+          </div>
+          <div class="p-tree-wrapper">
+            <p-tree
+              selectionMode="checkbox"
+              [value]="files"
+              [style]="{ width: '275px' }"
+              [(selection)]="selectedFiles"
+            >
+              <ng-template let-node pTemplate="default">
+                <i
+                  class="pi"
+                  [ngClass]="getFileIcon(node)"
+                  style="margin-right: 0.5rem"
+                ></i>
+                {{ node.label }}
+              </ng-template>
+            </p-tree>
+          </div>
+        </div>
+      }
+     </div>
+  </div>
+</div>

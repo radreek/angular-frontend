@@ -1,0 +1,300 @@
+<!-- <p>cloud-formation-agent-main works!</p> -->
+
+<!-- cloudformation-agent/cloudformation-agent.component.html -->
+<div class="cf-agent-container">
+  <p-toast></p-toast>
+
+  <!-- Header -->
+  <div class="cf-header">
+    <div class="header-content">
+      <div class="header-left">
+        <i class="pi pi-cloud" style="font-size: 1.5rem; margin-right: 0.5rem;"></i>
+        <h2>Cloud Formation Agent</h2>
+      </div>
+      <p class="header-subtitle">
+        Generate Template, Review Template, Deployment
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="cf-main-content">
+    <!-- Left Panel: Chat Interface -->
+    <div class="chat-panel">
+      <div class="new-template-section">
+        <p-card>
+          <div class="new-template-content">
+            <i class="pi pi-sparkles template-icon"></i>
+            <div class="template-info">
+              <h3>New Template</h3>
+              <p>Create new template here</p>
+            </div>
+          </div>
+        </p-card>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="chat-messages">
+        <div *ngFor="let message of messages" 
+             [class]="'message message-' + message.type">
+          <div class="message-avatar">
+            <i [class]="message.type === 'user' ? 'pi pi-user' : 'pi pi-robot'"></i>
+          </div>
+          <div class="message-content">
+            <div class="message-text" [innerText]="message.content"></div>
+            <small class="message-time">
+              {{ message.timestamp | date:'short' }}
+            </small>
+          </div>
+        </div>
+
+        <div *ngIf="loading" class="message message-assistant">
+          <div class="message-avatar">
+            <i class="pi pi-robot"></i>
+          </div>
+          <div class="message-content">
+            <p-progressSpinner 
+              styleClass="custom-spinner" 
+              strokeWidth="4" 
+              [style]="{width: '30px', height: '30px'}">
+            </p-progressSpinner>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="chat-input-area">
+        <div class="input-wrapper">
+          <textarea
+            pInputTextarea
+            [(ngModel)]="userPrompt"
+            placeholder="Type your query."
+            rows="3"
+            (keydown.enter)="$any($event).ctrlKey && onSendMessage()"
+            [disabled]="loading"
+          ></textarea>
+          <button
+            pButton
+            icon="pi pi-send"
+            class="p-button-text send-button"
+            (click)="onSendMessage()"
+            [disabled]="!userPrompt.trim() || loading"
+          ></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Template Preview -->
+    <div class="preview-panel">
+      <div class="preview-header">
+        <h3>Template Preview</h3>
+        <button 
+          pButton 
+          icon="pi pi-refresh" 
+          class="p-button-text p-button-sm"
+          (click)="onNewTemplate()"
+          pTooltip="New Template"
+        ></button>
+      </div>
+
+      <div class="preview-content" *ngIf="currentTemplate; else noTemplate">
+        <p-tabView>
+          <p-tabPanel header="YAML">
+            <div class="yaml-content">
+              <pre><code>{{ currentTemplate.yaml }}</code></pre>
+            </div>
+          </p-tabPanel>
+          
+          <p-tabPanel header="Details">
+            <div class="template-details">
+              <div class="detail-row">
+                <span class="detail-label">Environment:</span>
+                <span class="detail-value">{{ currentTemplate.plan.env }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Region:</span>
+                <span class="detail-value">{{ currentTemplate.plan.region }}</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Created:</span>
+                <span class="detail-value">{{ currentTemplate.createdAt | date:'medium' }}</span>
+              </div>
+              <div class="detail-row" *ngIf="currentTemplate.plan.tags">
+                <span class="detail-label">Tags:</span>
+                <div class="tags-list">
+                  <p-chip 
+                    *ngFor="let tag of objectKeys(currentTemplate.plan.tags)" 
+                    [label]="tag + ': ' + currentTemplate.plan.tags[tag]"
+                  ></p-chip>
+                </div>
+              </div>
+            </div>
+          </p-tabPanel>
+        </p-tabView>
+
+        <p-divider></p-divider>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button
+            pButton
+            label="Review Template"
+            icon="pi pi-check-circle"
+            class="p-button-outlined"
+            (click)="onReviewTemplate()"
+            [disabled]="loading"
+          ></button>
+          
+          <button
+            pButton
+            label="Deploy"
+            icon="pi pi-cloud-upload"
+            class="p-button-success"
+            (click)="onDeployClick()"
+            [disabled]="loading || !currentTemplate.reviewed"
+          ></button>
+
+          <button
+            pButton
+            label="View Outputs"
+            icon="pi pi-list"
+            class="p-button-info"
+            (click)="onViewOutputs()"
+            [disabled]="!currentTemplate.deployed"
+          ></button>
+        </div>
+
+        <!-- Status Indicators -->
+        <div class="status-indicators">
+          <p-chip 
+            *ngIf="currentTemplate.reviewed" 
+            label="Reviewed" 
+            icon="pi pi-check" 
+            styleClass="success-chip"
+          ></p-chip>
+          <p-chip 
+            *ngIf="currentTemplate.deployed" 
+            label="Deployed" 
+            icon="pi pi-cloud" 
+            styleClass="info-chip"
+          ></p-chip>
+        </div>
+      </div>
+
+      <ng-template #noTemplate>
+        <div class="no-template">
+          <i class="pi pi-file" style="font-size: 3rem; opacity: 0.3;"></i>
+          <p>not available...</p>
+          <small>Generate a template to see preview</small>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- Deploy Dialog -->
+  <p-dialog 
+    header="Deploy CloudFormation Stack" 
+    [(visible)]="showDeployDialog" 
+    [modal]="true"
+    [style]="{width: '500px'}"
+  >
+    <div class="deploy-form">
+      <div class="field">
+        <label for="stackName">Stack Name *</label>
+        <input 
+          id="stackName" 
+          type="text" 
+          pInputText 
+          [(ngModel)]="deployStackName"
+          class="w-full"
+        />
+      </div>
+
+      <div class="field">
+        <label for="region">Region</label>
+        <p-select
+          id="region"
+          [(ngModel)]="deployRegion"
+          [options]="regions"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full"
+        ></p-select>
+      </div>
+
+      <div class="field">
+        <label for="changeType">Change Type</label>
+        <p-select
+          id="changeType"
+          [(ngModel)]="deployChangeType"
+          [options]="[
+            {label: 'Create New Stack', value: 'CREATE'},
+            {label: 'Update Existing', value: 'UPDATE'}
+          ]"
+          optionLabel="label"
+          optionValue="value"
+          class="w-full"
+        ></p-select>
+      </div>
+
+      <div class="field-checkbox">
+        <p-checkbox
+          [(ngModel)]="deployAutoExecute"
+          [binary]="true"
+          inputId="autoExecute"
+        ></p-checkbox>
+        <label for="autoExecute">Auto-execute change set</label>
+      </div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <button 
+        pButton 
+        label="Cancel" 
+        icon="pi pi-times" 
+        class="p-button-text"
+        (click)="showDeployDialog = false"
+      ></button>
+      <button 
+        pButton 
+        label="Deploy" 
+        icon="pi pi-check" 
+        (click)="onConfirmDeploy()"
+        [disabled]="!deployStackName"
+      ></button>
+    </ng-template>
+  </p-dialog>
+
+  <!-- Outputs Dialog -->
+  <p-dialog 
+    header="Stack Outputs" 
+    [(visible)]="showOutputsDialog" 
+    [modal]="true"
+    [style]="{width: '600px'}"
+  >
+    <div class="outputs-content" *ngIf="stackOutputs">
+      <div class="output-info">
+        <p><strong>Stack ID:</strong> {{ stackOutputs.StackId }}</p>
+        <p><strong>Status:</strong> 
+          <p-chip [label]="stackOutputs.StackStatus"></p-chip>
+        </p>
+      </div>
+
+      <p-divider></p-divider>
+
+      <div class="outputs-list" *ngIf="stackOutputs.Outputs?.length > 0; else noOutputs">
+        <div class="output-item" *ngFor="let output of stackOutputs.Outputs">
+          <div class="output-key">{{ output.OutputKey }}</div>
+          <div class="output-value">{{ output.OutputValue }}</div>
+          <div class="output-desc" *ngIf="output.Description">
+            {{ output.Description }}
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noOutputs>
+        <p class="text-center">No outputs available</p>
+      </ng-template>
+    </div>
+  </p-dialog>
+</div>
